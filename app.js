@@ -38,6 +38,43 @@
   let modalKind = null;
   $('overlay').addEventListener('click', (e) => { if (e.target === $('overlay') || e.target.hasAttribute('data-close')) closeModal(); });
 
+
+  // ---------- SOUND ----------
+  // Put files in sounds/<name>.mp3 to replace the built-in sounds.
+  let muted = localStorage.getItem('rihla-muted') === '1';
+  let actx = null;
+  const audioFiles = {};
+  function sfx(name) {
+    if (muted) return;
+    let a = audioFiles[name];
+    if (a === undefined) {
+      a = new Audio('sounds/' + name + '.mp3'); a.preload = 'auto';
+      a.addEventListener('error', () => { audioFiles[name] = null; });
+      audioFiles[name] = a;
+    }
+    if (a && a.readyState >= 2) { try { a.currentTime = 0; a.play().catch(() => synth(name)); return; } catch (e) {} }
+    synth(name);
+  }
+  function synth(name) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (name === 'dice') {
+        for (let k = 0; k < 7; k++) {
+          const t = actx.currentTime + k * 0.06 + Math.random() * 0.03;
+          const len = 0.04, buf = actx.createBuffer(1, actx.sampleRate * len, actx.sampleRate), d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+          const src = actx.createBufferSource(); src.buffer = buf;
+          const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 1500;
+          const g = actx.createGain(); g.gain.value = 0.5;
+          src.connect(f).connect(g).connect(actx.destination); src.start(t);
+        }
+      }
+    } catch (e) {}
+  }
+  function setMuteBtn() { $('muteBtn').textContent = muted ? '🔇' : '🔊'; $('muteBtn').title = muted ? 'Sound off' : 'Sound on'; }
+  $('muteBtn').onclick = () => { muted = !muted; localStorage.setItem('rihla-muted', muted ? '1' : '0'); setMuteBtn(); if (!muted) sfx('dice'); };
+  setMuteBtn();
+
   // ---------- HOME ----------
   function showHome() {
     $('home').hidden = false; $('game').hidden = true; $('roomInfo').hidden = true;
@@ -353,7 +390,7 @@
     const key = d.join(',') + ':' + (state.log.length ? state.log[state.log.length - 1].id : 0);
     const rolled = d[0] && key !== lastDiceKey && state.log.some((l) => l.m.startsWith('🎲') && l.id > (lastDiceSeq || 0));
     drawDie($('d1'), d[0] || 1); drawDie($('d2'), d[1] || 1);
-    if (rolled) { lastDiceSeq = Math.max(...state.log.filter((l) => l.m.startsWith('🎲')).map((l) => l.id)); ['d1', 'd2'].forEach((x) => { const e = $(x); e.classList.remove('rolling'); void e.offsetWidth; e.classList.add('rolling'); }); }
+    if (rolled) { lastDiceSeq = Math.max(...state.log.filter((l) => l.m.startsWith('🎲')).map((l) => l.id)); ['d1', 'd2'].forEach((x) => { const e = $(x); e.classList.remove('rolling'); void e.offsetWidth; e.classList.add('rolling'); }); if (!initialRender) sfx('dice'); }
     lastDiceKey = key;
     $('dice').style.visibility = state.phase === 'play' ? 'visible' : 'hidden';
 
