@@ -125,8 +125,10 @@
   const P = (st, id) => st.players.find((p) => p.id === id);
   const cur = (st) => st.players[st.turn];
   const active = (st) => st.players.filter((p) => !p.bankrupt);
-  function log(st, msg, kind) {
-    st.log.push({ m: msg, k: kind || '', id: ++st.seq });
+  function log(st, msg, kind, snd) {
+    const e = { m: msg, k: kind || '', id: ++st.seq };
+    if (snd) e.s = snd;
+    st.log.push(e);
     if (st.log.length > 80) st.log.splice(0, st.log.length - 80);
   }
   const owns = (st, pid, g) => groupMembers(g).every((i) => st.props[i].owner === pid);
@@ -161,7 +163,10 @@
   function pay(st, from, to, amount, why) {
     if (amount <= 0) return;
     const a = P(st, from);
+    const before = a.cash;
     a.cash -= amount;
+    if (before > -700 && a.cash <= -700) log(st, `😱 ${a.name} is ${-a.cash} Dh in debt!`, 'bad', 'debt2');
+    else if (before > -400 && a.cash <= -400) log(st, `😬 ${a.name} is ${-a.cash} Dh in debt!`, 'bad', 'debt1');
     if (to === 'pot') st.pot += amount;
     else if (to) { P(st, to).cash += amount; }
     if (a.cash < 0) a.creditor = to && to !== 'pot' ? to : null;
@@ -195,11 +200,13 @@
         st.pending = { canFly: true };
       }
     } else if (s.kind === 'tax') {
+      log(st, `${p.name} paid ${s.amount} Dh (${s.name}) into the Validé pot.`, 'bad', s.idx === 34 ? (Math.random() < 0.5 ? 'chikha1' : 'chikha2') : null);
       pay(st, p.id, 'pot', s.amount);
-      log(st, `${p.name} paid ${s.amount} Dh (${s.name}) into the Validé pot.`, 'bad');
     } else if (s.kind === 'jackpot') {
-      if (st.pot > 0) { log(st, `🏖️ Validé! ${p.name} takes the pot: ${st.pot} Dh!`, 'good'); p.cash += st.pot; st.pot = 0; }
-      else log(st, `🏖️ Validé! ${p.name} goes on holiday (the pot is empty).`);
+      st.valideCount = (st.valideCount || 0) + 1;
+      const vs = st.valideCount === 1 ? 'valide1' : 'valide2';
+      if (st.pot > 0) { log(st, `🏖️ Validé! ${p.name} takes the pot: ${st.pot} Dh!`, 'good', vs); p.cash += st.pot; st.pot = 0; }
+      else log(st, `🏖️ Validé! ${p.name} goes on holiday (the pot is empty).`, '', vs);
       p.skipNext = true;
       log(st, `😴 ${p.name} will rest and skip their next turn.`);
     } else if (s.kind === 'gotojail') {
@@ -281,7 +288,7 @@
     if (to && p.cash > 0) P(st, to).cash += p.cash;
     p.cash = 0; p.bankrupt = true; p.wastas = [];
     st.trades = st.trades.filter((t) => t.from !== p.id && t.to !== p.id);
-    log(st, `💸 ${p.name} is bankrupt${to ? ' — everything goes to ' + P(st, to).name : ''}.`, 'bad');
+    log(st, `💸 ${p.name} is bankrupt${to ? ' — everything goes to ' + P(st, to).name : ''}.`, 'bad', 'bankrupt');
     if (cur(st).id === p.id) nextTurn(st);
     else if (active(st).length <= 1) finish(st);
   }
@@ -348,7 +355,7 @@
         if (me.cash < 0) err('You are in debt: sell, mortgage or declare bankruptcy first.');
         const d = [die(), die()]; st.dice = d; st.card = null;
         const dbl = d[0] === d[1], tot = d[0] + d[1];
-        log(st, `🎲 ${me.name} rolled ${d[0]} + ${d[1]}${dbl ? ' (double!)' : ''}`);
+        log(st, `🎲 ${me.name} rolled ${d[0]} + ${d[1]}${dbl ? ' (double!)' : ''}`, '', 'dice');
         if (me.inJail) {
           if (dbl) { me.inJail = false; me.jailTurns = 0; log(st, `${me.name} rolled a double and walks out of 3okasha.`, 'good'); moveTo(st, me, (me.pos + tot) % N, true); st.doubles = 3; /* no extra roll */ if (st.stage === 'roll') st.stage = 'done'; return st; }
           me.jailTurns++;
@@ -387,8 +394,8 @@
         const s = BOARD[st.pending.idx];
         if (me.cash < s.price) err('Not enough cash.');
         me.cash -= s.price; st.props[s.idx].owner = me.id;
-        log(st, `🏷️ ${me.name} bought ${s.name} for ${s.price} Dh.`, 'buy');
-        if (s.group && owns(st, me.id, s.group)) log(st, `⭐ ${me.name} owns all of ${GROUPS[s.group].name}! Rent doubles and riads can be built.`, 'good');
+        log(st, `🏷️ ${me.name} bought ${s.name} for ${s.price} Dh.`, 'buy', s.kind === 'air' ? 'airport' : null);
+        if (s.group && owns(st, me.id, s.group)) log(st, `⭐ ${me.name} owns all of ${GROUPS[s.group].name}! Rent doubles and riads can be built.`, 'good', 'set');
         st.stage = 'done'; st.pending = s.kind === 'air' ? { canFly: false } : null;
         return st;
       }
@@ -458,7 +465,7 @@
           if (g.some((i) => st.props[i].houses < pr.houses)) err('Build evenly across the group.');
           const c = GROUPS[s.group].house; if (me.cash < c) err('Not enough cash.');
           me.cash -= c; pr.houses++;
-          log(st, `🏗️ ${me.name} built ${pr.houses === 4 ? 'a palace 🏰' : 'a riad 🏠'} in ${s.name}.`, 'buy');
+          log(st, `🏗️ ${me.name} built ${pr.houses === 4 ? 'a palace 🏰' : 'a riad 🏠'} in ${s.name}.`, 'buy', pr.houses === 4 ? 'palace' : 'build');
         } else if (t === 'sell') {
           if (pr.houses <= 0) err('Nothing to sell.');
           const g = groupMembers(s.group);

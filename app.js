@@ -44,6 +44,8 @@
   let muted = localStorage.getItem('rihla-muted') === '1';
   let actx = null;
   const audioFiles = {};
+  let current = null;
+  ['dice', 'set', 'valide1', 'valide2', 'debt1', 'debt2', 'palace', 'build', 'airport', 'chikha1', 'chikha2', 'bankrupt'].forEach((n) => { const a = new Audio('sounds/' + n + '.mp3'); a.preload = 'auto'; a.addEventListener('error', () => { audioFiles[n] = null; }); audioFiles[n] = a; });
   function sfx(name) {
     if (muted) return;
     let a = audioFiles[name];
@@ -52,7 +54,8 @@
       a.addEventListener('error', () => { audioFiles[name] = null; });
       audioFiles[name] = a;
     }
-    if (a && a.readyState >= 2) { try { a.currentTime = 0; a.play().catch(() => synth(name)); return; } catch (e) {} }
+    if (current && current !== a && !current.paused) { try { current.pause(); } catch (e) {} }
+    if (a) { try { a.currentTime = 0; current = a; a.play().catch(() => synth(name)); return; } catch (e) {} }
     synth(name);
   }
   function synth(name) {
@@ -390,7 +393,7 @@
     const key = d.join(',') + ':' + (state.log.length ? state.log[state.log.length - 1].id : 0);
     const rolled = d[0] && key !== lastDiceKey && state.log.some((l) => l.m.startsWith('🎲') && l.id > (lastDiceSeq || 0));
     drawDie($('d1'), d[0] || 1); drawDie($('d2'), d[1] || 1);
-    if (rolled) { lastDiceSeq = Math.max(...state.log.filter((l) => l.m.startsWith('🎲')).map((l) => l.id)); ['d1', 'd2'].forEach((x) => { const e = $(x); e.classList.remove('rolling'); void e.offsetWidth; e.classList.add('rolling'); }); if (!initialRender) sfx('dice'); }
+    if (rolled) { lastDiceSeq = Math.max(...state.log.filter((l) => l.m.startsWith('🎲')).map((l) => l.id)); ['d1', 'd2'].forEach((x) => { const e = $(x); e.classList.remove('rolling'); void e.offsetWidth; e.classList.add('rolling'); }); }
     lastDiceKey = key;
     $('dice').style.visibility = state.phase === 'play' ? 'visible' : 'hidden';
 
@@ -507,6 +510,13 @@
     const fresh = state.log.filter((l) => l.id > lastLogId);
     if (!fresh.length) { if (state.log.length && state.log[state.log.length - 1].id < lastLogId) { el.innerHTML = ''; lastLogId = 0; renderLog(); } return; }
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    if (lastLogId && !initialRender) {
+      // play the sounds of new events: dice first, then the most important other one
+      const snds = fresh.filter((l) => l.s).map((l) => l.s);
+      const other = snds.filter((x) => x !== 'dice');
+      if (snds.includes('dice')) sfx('dice');
+      if (other.length) setTimeout(() => sfx(other[other.length - 1]), snds.includes('dice') ? 900 : 0);
+    }
     for (const l of fresh) { const d = document.createElement('div'); d.className = l.k; d.textContent = l.m; el.appendChild(d); }
     while (el.children.length > 120) el.firstChild.remove();
     lastLogId = state.log[state.log.length - 1].id;
