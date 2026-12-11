@@ -90,6 +90,23 @@
       tp.appendChild(b);
     });
     if (qs.get('join')) $('codeIn').value = qs.get('join');
+    typePlaceholder();
+  }
+  // Typewriter placeholder for the name field.
+  let typing = null;
+  function typePlaceholder() {
+    if (typing) return;
+    const names = ['7way lpipiyat'];
+    const el = $('nameIn');
+    let n = 0, i = 0, del = false;
+    const step = () => {
+      const w = names[n];
+      if (!del) { i++; if (i > w.length) { del = true; typing = setTimeout(step, 1400); return; } }
+      else { i--; if (i < 0) { del = false; i = 0; n = (n + 1) % names.length; typing = setTimeout(step, 350); return; } }
+      el.placeholder = w.slice(0, i) + '|';
+      typing = setTimeout(step, del ? 55 : 120);
+    };
+    step();
   }
   function readName() {
     const n = $('nameIn').value.trim().slice(0, 16);
