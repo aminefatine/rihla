@@ -13,7 +13,8 @@
   let me = {};
   try { me = JSON.parse(localStorage.getItem('rihla-me') || '{}'); } catch (e) {}
   if (!me.id) me.id = 'p' + Math.random().toString(36).slice(2, 11);
-  if (!me.token) me.token = R.TOKENS[Math.floor(Math.random() * 6)];
+  if (!R.TOKENS.includes(me.token)) me.token = R.TOKENS[Math.floor(Math.random() * 6)];
+  const dot = (p) => `<span class="cdot" style="background:${p.color}"></span>`;
   const saveMe = () => localStorage.setItem('rihla-me', JSON.stringify(me));
   saveMe();
 
@@ -84,7 +85,7 @@
     $('nameIn').value = me.name || '';
     const tp = $('tokenPick'); tp.innerHTML = '';
     R.TOKENS.forEach((t) => {
-      const b = document.createElement('button'); b.className = 'tok' + (t === me.token ? ' sel' : ''); b.textContent = t;
+      const b = document.createElement('button'); b.className = 'tok' + (t === me.token ? ' sel' : ''); b.style.background = t; b.title = 'Pick this colour';
       b.onclick = () => { me.token = t; saveMe(); [...tp.children].forEach((c) => c.classList.toggle('sel', c === b)); };
       tp.appendChild(b);
     });
@@ -340,10 +341,10 @@
     let h = `<h3>Lobby</h3><div class="lobbyBox">
       <div>Share this link with your friends:</div><div class="shareLink">${esc(url)}</div>
       <div class="shareRow"><button class="btn small" data-a="invite">📨 Invite</button></div>
-      <div class="lbl">Your pawn</div><div class="tokens">${R.TOKENS.map((t) => {
+      <div class="lbl">Your colour</div><div class="tokens">${R.TOKENS.map((t) => {
         const taken = state.players.some((p) => p.token === t && p.id !== me.id);
         const mine = myself() && myself().token === t;
-        return `<button class="tok${mine ? ' sel' : ''}" data-tok="${t}" ${taken ? 'disabled' : ''}>${t}</button>`; }).join('')}</div>`;
+        return `<button class="tok${mine ? ' sel' : ''}" data-tok="${t}" style="background:${t}" ${taken ? 'disabled' : ''}></button>`; }).join('')}</div>`;
     if (host) {
       h += `<div class="row">Start money <select id="sCash">${[1000, 1500, 2000].map((v) => `<option ${state.settings.startCash === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
         Rounds <select id="sRounds">${[[10, '10'], [15, '15'], [20, '20'], [30, '30'], [0, 'No limit']].map(([v, l]) => `<option value="${v}" ${state.settings.maxRounds === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -378,7 +379,7 @@
       el.classList.toggle('mort', !!(pr && pr.mortgaged));
       const dyn = el.querySelector('.dyn'); if (dyn.dataset.h !== d) { dyn.dataset.h = d; dyn.innerHTML = d; }
       const here = state.phase === 'lobby' ? [] : state.players.filter((p) => !p.bankrupt && p.pos === i);
-      const th = here.map((p) => `<div class="pawn${p.inJail ? ' jailed' : ''}" data-p="${esc(p.id)}" style="border-color:${p.color}" title="${esc(p.name)}">${p.token}</div>`).join('');
+      const th = here.map((p) => `<div class="pawn${p.inJail ? ' jailed' : ''}" data-p="${esc(p.id)}" style="background:${p.color}" title="${esc(p.name)}"></div>`).join('');
       const tk = el.querySelector('.toks');
       if (tk.dataset.h !== th) { tk.dataset.h = th; tk.innerHTML = th; }
     });
@@ -405,7 +406,7 @@
     else {
       const c = R.cur(state);
       const myTurn = c.id === me.id;
-      const who = myTurn ? 'Your turn' : `${esc(c.name)}'s turn ${c.token}`;
+      const who = myTurn ? 'Your turn' : `${dot(c)} ${esc(c.name)}'s turn`;
       const roundTxt = `Round ${state.round}${state.settings.maxRounds ? '/' + state.settings.maxRounds : ''}`;
       s = who + `<small>${roundTxt}${c.bot ? ' · bot is thinking…' : ''}</small>`;
       if (myTurn && mine) {
@@ -470,7 +471,7 @@
       const tags = [p.id === state.hostId ? '👑 host' : '', p.bot ? '🤖 bot' : '', p.id === me.id ? 'you' : '', p.inJail ? '⛓️ in 3okasha' : '', p.skipNext ? '😴 skips next turn' : '', p.wastas && p.wastas.length ? `🤝 ${p.wastas.length} Wasta` : '', !p.connected && !p.bot ? '📴 offline' : ''].filter(Boolean).join(' · ');
       const kick = state.phase === 'lobby' && state.hostId === me.id && p.id !== me.id ? `<button class="btn small grey" data-kick="${esc(p.id)}">✕</button>` : '';
       return `<div class="pl${c && c.id === p.id ? ' turn' : ''}${!p.connected && !p.bot ? ' off' : ''}${p.bankrupt ? ' broke' : ''}">
-        <div class="tk${p.inJail ? ' jailed' : ''}" style="border-color:${p.color}">${p.token}</div>
+        <div class="tk${p.inJail ? ' jailed' : ''}" style="background:${p.color}"></div>
         <div class="nm">${esc(p.name)}<small>${tags}</small><div class="chips">${chips}</div></div>
         ${state.phase !== 'lobby' ? `<div class="cash${p.cash < 0 ? ' neg' : ''}">${p.cash} Dh</div>` : ''}${kick}</div>`;
     }).join('');
@@ -533,7 +534,7 @@
     const p = pl(c.for);
     const el = $('cardPop');
     el.className = 'cardPop ' + c.deck;
-    el.innerHTML = `<h4>${c.deck === 'baraka' ? '✨ Barakat Simusa' : '🔮 Mektoub'}</h4><p>${esc(c.text)}</p><div class="who">${p ? esc(p.name) + ' ' + p.token : ''} · tap to close</div>`;
+    el.innerHTML = `<h4>${c.deck === 'baraka' ? '✨ Barakat Simusa' : '🔮 Mektoub'}</h4><p>${esc(c.text)}</p><div class="who">${p ? dot(p) + ' ' + esc(p.name) : ''} · tap to close</div>`;
     el.hidden = false; clearTimeout(cardTimer); cardTimer = setTimeout(() => (el.hidden = true), 5500);
   }
   let initialRender = true;
@@ -559,7 +560,7 @@
       } else h += s.rents.map((r, k) => `<tr><td>${k + 1} airport${k ? 's' : ''} owned</td><td>${r}</td></tr>`).join('');
       h += `<tr><td>Price</td><td>${s.price}</td></tr><tr><td>Mortgage value</td><td>${s.price / 2}</td></tr></table>`;
       const o = pr.owner && pl(pr.owner);
-      h += `<p>${o ? `Owner: <b style="color:${o.color}">${o.token} ${esc(o.name)}</b>` : 'Nobody owns it yet.'}${pr.mortgaged ? ' · <b>mortgaged</b>' : ''}${pr.houses ? ' · ' + (pr.houses === 4 ? 'palace 🏰' : pr.houses + ' riad(s)') : ''}${state.festival === i ? ' · 🎉 Moussem here (x2)' : ''}${o ? ` · current rent <b>${R.rentFor(state, i)}</b>` : ''}</p>`;
+      h += `<p>${o ? `Owner: <b style="color:${o.color}">${dot(o)} ${esc(o.name)}</b>` : 'Nobody owns it yet.'}${pr.mortgaged ? ' · <b>mortgaged</b>' : ''}${pr.houses ? ' · ' + (pr.houses === 4 ? 'palace 🏰' : pr.houses + ' riad(s)') : ''}${state.festival === i ? ' · 🎉 Moussem here (x2)' : ''}${o ? ` · current rent <b>${R.rentFor(state, i)}</b>` : ''}</p>`;
       if (s.note) h += `<p><b>${esc(s.note)}</b></p>`;
       if (o && o.id === me.id && state.phase === 'play') {
         const acts = [];
@@ -601,7 +602,7 @@
       return `<label><input type="checkbox" name="${name}" value="${s.idx}" ${blocked ? 'disabled title="Has buildings in its group"' : ''}><span class="sw" style="background:${s.group ? R.GROUPS[s.group].color : '#555'}"></span>${esc(s.name)}${state.props[s.idx].mortgaged ? ' (m)' : ''}</label>`;
     }).join('') || '<div class="muted">No cities</div>';
     openModal(`<h2>🤝 Propose a deal</h2>
-      <label>With <select id="trTo">${others.map((p) => `<option value="${esc(p.id)}" ${p.id === toId ? 'selected' : ''}>${p.token} ${esc(p.name)}</option>`).join('')}</select></label>
+      <label>With <select id="trTo">${others.map((p) => `<option value="${esc(p.id)}" ${p.id === toId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
       <div class="tcols"><div><h4>You give</h4>${list(me.id, 'give')}
         <label>Cash <input type="number" id="trGiveCash" min="0" max="${Math.max(0, M.cash)}" value="0"></label>
         ${M.wastas.length ? `<label>Wasta cards <input type="number" id="trGiveW" min="0" max="${M.wastas.length}" value="0"></label>` : ''}</div>
@@ -624,8 +625,8 @@
     modalKind = 'over';
     const rk = state.ranking || [];
     const w = pl(state.winner);
-    openModal(`<div class="win"><div class="big">🏆</div><h2>${w ? esc(w.name) + ' ' + w.token + ' wins the Rihla!' : 'Game over'}</h2>
-      <table>${rk.map((r, k) => { const p = pl(r.id); return `<tr><td>${['🥇', '🥈', '🥉'][k] || k + 1 + '.'} ${p.token} ${esc(p.name)}</td><td>${r.w} Dh</td></tr>`; }).join('')}</table>
+    openModal(`<div class="win"><div class="big">🏆</div><h2>${w ? dot(w) + ' ' + esc(w.name) + ' wins the Rihla!' : 'Game over'}</h2>
+      <table>${rk.map((r, k) => { const p = pl(r.id); return `<tr><td>${['🥇', '🥈', '🥉'][k] || k + 1 + '.'} ${dot(p)} ${esc(p.name)}</td><td>${r.w} Dh</td></tr>`; }).join('')}</table>
       <p class="muted">Net worth = cash + cities + buildings.</p>
       ${state.hostId === me.id ? '<button class="btn gold" id="againBtn">Play again with the same room</button>' : '<p class="muted">The host can start a new game.</p>'}</div>`);
     modalKind = 'over';

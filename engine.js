@@ -68,8 +68,9 @@
   const AIRPORTS = BOARD.filter((s) => s.kind === 'air').map((s) => s.idx);
   const groupMembers = (g) => BOARD.filter((s) => s.group === g).map((s) => s.idx);
 
-  const TOKENS = ['🐪', '🫖', '🛵', '🥿', '⚽', '🦁', '🌴', '🐈', '🦜', '🌶️'];
-  const COLORS = ['#e63946', '#2a9d8f', '#f4a261', '#7b2cbf', '#1d70d6', '#ff5fa2', '#6a994e', '#222222'];
+  // Pieces are plain strong colours (the token IS the colour).
+  const TOKENS = ['#d62828', '#1d4ed8', '#15803d', '#7e22ce', '#111111', '#ea580c', '#db2777', '#0e7490'];
+  const COLORS = TOKENS;
 
   // ---------- Cards (original texts) ----------
   const BARAKA = [
@@ -303,11 +304,11 @@
 
     // Lobby
     if (t === 'join') {
-      if (me) { me.name = clean(a.name) || me.name; if (TOKENS.includes(a.token) && !st.players.some((p) => p !== me && p.token === a.token)) me.token = a.token; me.connected = true; return st; }
+      if (me) { me.name = clean(a.name) || me.name; if (TOKENS.includes(a.token) && !st.players.some((p) => p !== me && p.token === a.token)) { me.token = a.token; me.color = a.token; } me.connected = true; return st; }
       if (st.phase !== 'lobby') err('The game already started.');
       if (st.players.length >= 8) err('Room is full (8 players).');
-      const color = COLORS.find((c) => !st.players.some((p) => p.color === c));
       let token = TOKENS.includes(a.token) && !st.players.some((p) => p.token === a.token) ? a.token : TOKENS.find((tk) => !st.players.some((p) => p.token === tk));
+      const color = token;
       st.players.push({ id: pid, name: clean(a.name) || 'Player', token, color, cash: 0, pos: 0, inJail: false, jailTurns: 0, wastas: [], bankrupt: false, bot: !!a.bot, connected: true });
       log(st, `${clean(a.name) || 'Player'} joined the room.`);
       return st;
