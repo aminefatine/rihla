@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rihla · رحلة — the city-trading journey</title>
+<meta name="description" content="Rihla: an online board game for friends. Roll, buy cities from Morocco to Rio, bargain at the souk and trade.">
+<meta property="og:title" content="Rihla · رحلة — play with me!">
+<meta property="og:description" content="Roll the dice, buy Casablanca, bargain at the souk. Join my room.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐪</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">RIHLA</span><span class="ar">رحلة</span></div>
+  <div class="roomInfo" id="roomInfo" hidden>
+    <span class="dot" id="netDot" title="Connection"></span>
+    <span>Room <b id="roomCode"></b></span>
+    <button class="btn small" id="inviteBtn">📨 Invite</button>
+    <button class="btn small ghost" id="rulesBtn2">📜 Rules</button>
+  </div>
+</header>
+
+<!-- HOME -->
+<main id="home" class="home" hidden>
+  <div class="hero">
+    <h1>Roll. Buy. Bargain.<br><span>From Merzouga to Rio.</span></h1>
+    <p>An online board game for you and your friends. Buy cities, build riads and palaces, host the Moussem, haggle at the souk and trade your way to the top. Everyone plays from their own phone or laptop.</p>
+  </div>
+  <div class="card form">
+    <label>Your name<input id="nameIn" maxlength="16" placeholder="e.g. Nouhaila"></label>
+    <div class="lbl">Pick your pawn</div>
+    <div class="tokens" id="tokenPick"></div>
+    <button class="btn big" id="createBtn">✨ Create a room</button>
+    <div class="or"><span>or join a friend</span></div>
+    <div class="row"><input id="codeIn" maxlength="5" placeholder="ROOM CODE" autocapitalize="characters"><button class="btn" id="joinBtn">Join</button></div>
+    <button class="btn ghost" id="rulesBtn">📜 How to play</button>
+  </div>
+</main>
+
+<!-- GAME -->
+<main id="game" class="game" hidden>
+  <section class="boardWrap"><div class="board" id="board">
+    <div class="center" id="center">
+      <div class="star"></div>
+      <div class="centerInner">
+        <div class="centerLogo">RIHLA<small>رحلة</small></div>
+        <div class="dice" id="dice"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
+        <div class="status" id="status"></div>
+        <div class="actions" id="actions"></div>
+        <div class="potInfo" id="potInfo"></div>
+      </div>
+    </div>
+  </div></section>
+  <aside class="side">
+    <div class="panel" id="lobbyPanel" hidden></div>
+    <div class="panel"><h3>Players</h3><div id="players"></div></div>
+    <div class="panel" id="tradePanel"><h3>Deals <button class="btn small" id="newTradeBtn">🤝 Propose a deal</button></h3><div id="trades"></div></div>
+    <div class="panel logPanel"><h3>Journal & chat</h3><div class="log" id="log"></div>
+      <form class="chat" id="chatForm"><input id="chatIn" maxlength="200" placeholder="Say something… (salam!)"><button class="btn small">Send</button></form>
+    </div>
+  </aside>
+</main>
+
+<div class="overlay" id="overlay" hidden><div class="modal" id="modal"></div></div>
+<div class="cardPop" id="cardPop" hidden></div>
+<div class="toasts" id="toasts"></div>
+
+<script src="peerjs.min.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
