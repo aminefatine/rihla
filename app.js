@@ -338,6 +338,7 @@
   }
 
   // ---------- RENDER ----------
+  let kickedShown = false;
   let lastLogId = 0, lastCardId = 0, lastDiceKey = '', lastPos = {};
   const pl = (id) => state && R.P(state, id);
   function myself() { return state && R.P(state, me.id); }
@@ -347,6 +348,8 @@
     $('lobbyPanel').hidden = state.phase !== 'lobby';
     $('tradePanel').hidden = state.phase !== 'play';
     if (state.phase === 'lobby') renderLobby();
+    const meP = myself();
+    if (!kickedShown && ((meP && meP.kicked) || (state.banned || []).includes(me.id))) { kickedShown = true; toast('👢 The host removed you from this room.', true); setStatusNote('You were removed by the host. You can still watch.'); }
     renderBoard(); renderCenter(); renderPlayers(); renderTrades(); renderLog(); renderCard();
     if (state.phase === 'over' && modalKind !== 'over') showGameOver();
     if (modalKind === 'tile' && currentTile != null) showTile(currentTile, true);
@@ -485,8 +488,8 @@
     const h = state.players.map((p) => {
       const props = R.BOARD.filter((s) => state.props[s.idx] && state.props[s.idx].owner === p.id);
       const chips = props.map((s) => `<span class="chip${state.props[s.idx].mortgaged ? ' m' : ''}" style="background:${s.group ? R.GROUPS[s.group].color : '#555'}" title="${esc(s.name)}"></span>`).join('');
-      const tags = [p.id === state.hostId ? '👑 host' : '', p.bot ? '🤖 bot' : '', p.id === me.id ? 'you' : '', p.inJail ? '⛓️ in 3okasha' : '', p.skipNext ? '😴 skips next turn' : '', p.wastas && p.wastas.length ? `🤝 ${p.wastas.length} Wasta` : '', !p.connected && !p.bot ? '📴 offline' : ''].filter(Boolean).join(' · ');
-      const kick = state.phase === 'lobby' && state.hostId === me.id && p.id !== me.id ? `<button class="btn small grey" data-kick="${esc(p.id)}">✕</button>` : '';
+      const tags = [p.id === state.hostId ? '👑 host' : '', p.bot ? '🤖 bot' : '', p.id === me.id ? 'you' : '', p.kicked ? '👢 removed' : '', p.inJail && !p.bankrupt ? '⛓️ in 3okasha' : '', p.skipNext ? '😴 skips next turn' : '', p.wastas && p.wastas.length ? `🤝 ${p.wastas.length} Wasta` : '', !p.connected && !p.bot ? '📴 offline' : ''].filter(Boolean).join(' · ');
+      const kick = state.phase !== 'over' && !p.bankrupt && state.hostId === me.id && p.id !== me.id ? `<button class="btn small grey" data-kick="${esc(p.id)}" title="Remove this player">👢</button>` : '';
       return `<div class="pl${c && c.id === p.id ? ' turn' : ''}${!p.connected && !p.bot ? ' off' : ''}${p.bankrupt ? ' broke' : ''}">
         <div class="tk${p.inJail ? ' jailed' : ''}" style="background:${p.color}"></div>
         <div class="nm">${esc(p.name)}<small>${tags}</small><div class="chips">${chips}</div></div>
@@ -495,7 +498,7 @@
     const el = $('players');
     if (el.dataset.h !== h) {
       el.dataset.h = h; el.innerHTML = h;
-      el.querySelectorAll('[data-kick]').forEach((b) => b.onclick = () => send({ type: 'kick', id: b.dataset.kick }));
+      el.querySelectorAll('[data-kick]').forEach((b) => b.onclick = () => { const k = pl(b.dataset.kick); if (k && confirm(`Remove ${k.name} from the room?` + (state.phase === 'play' ? ' Their cities go back to the bank.' : ''))) send({ type: 'kick', id: b.dataset.kick }); });
     }
   }
 

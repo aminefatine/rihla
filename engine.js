@@ -277,7 +277,7 @@
     if (st.winner) log(st, `🏆 ${P(st, st.winner).name} wins the Rihla!`, 'good');
   }
 
-  function bankrupt(st, p) {
+  function bankrupt(st, p, quiet) {
     const to = p.creditor && P(st, p.creditor) && !P(st, p.creditor).bankrupt ? p.creditor : null;
     for (const k in st.props) {
       const pr = st.props[k];
@@ -289,7 +289,7 @@
     if (to && p.cash > 0) P(st, to).cash += p.cash;
     p.cash = 0; p.bankrupt = true; p.wastas = [];
     st.trades = st.trades.filter((t) => t.from !== p.id && t.to !== p.id);
-    log(st, `💸 ${p.name} is bankrupt${to ? ' — everything goes to ' + P(st, to).name : ''}.`, 'bad', 'bankrupt');
+    if (!quiet) log(st, `💸 ${p.name} is bankrupt${to ? ' — everything goes to ' + P(st, to).name : ''}.`, 'bad', 'bankrupt');
     if (cur(st).id === p.id) nextTurn(st);
     else if (active(st).length <= 1) finish(st);
   }
@@ -305,6 +305,7 @@
     // Lobby
     if (t === 'join') {
       if (me) { me.name = clean(a.name) || me.name; if (TOKENS.includes(a.token) && !st.players.some((p) => p !== me && p.token === a.token)) { me.token = a.token; me.color = a.token; } me.connected = true; return st; }
+      if ((st.banned || []).includes(pid)) err('The host removed you from this room.');
       if (st.phase !== 'lobby') err('The game already started.');
       if (st.players.length >= 8) err('Room is full (8 players).');
       let token = TOKENS.includes(a.token) && !st.players.some((p) => p.token === a.token) ? a.token : TOKENS.find((tk) => !st.players.some((p) => p.token === tk));
@@ -318,7 +319,19 @@
       const text = String(a.text || '').slice(0, 200).trim(); if (!text) return st0;
       log(st, `${me.name}: ${text}`, 'chat'); return st;
     }
-    if (t === 'addBot' || t === 'kick' || t === 'settings' || t === 'start') {
+    if (t === 'kick') {
+      if (pid !== st.hostId) err('Only the host can do that.');
+      const k = P(st, a.id);
+      if (!k || k.id === st.hostId) err('You cannot remove that player.');
+      if (!k.bot) st.banned = (st.banned || []).concat(k.id);
+      if (st.phase === 'lobby') { st.players = st.players.filter((p) => p.id !== k.id); log(st, `👢 ${k.name} was removed by the host.`); return st; }
+      if (k.bankrupt) err('That player is already out.');
+      log(st, `👢 ${k.name} was removed by the host. Their cities go back to the bank.`, 'bad');
+      k.creditor = null; k.kicked = true;
+      bankrupt(st, k, true);
+      return st;
+    }
+    if (t === 'addBot' || t === 'settings' || t === 'start') {
       if (pid !== st.hostId) err('Only the host can do that.');
       if (st.phase !== 'lobby') err('Game already started.');
       if (t === 'addBot') {
@@ -327,7 +340,6 @@
         const name = names.find((n) => !st.players.some((p) => p.name === n)) || 'Bot';
         return apply(st, 'bot-' + rid(), { type: 'join', name, bot: true });
       }
-      if (t === 'kick') { st.players = st.players.filter((p) => p.id !== a.id || p.id === st.hostId); return st; }
       if (t === 'settings') {
         const sc = +a.startCash, mr = +a.maxRounds;
         if ([1000, 1500, 2000].includes(sc)) st.settings.startCash = sc;
