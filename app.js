@@ -98,9 +98,9 @@
       <li>🫖 <b>Souk bargain:</b> before paying rent on a city, you can haggle. Roll a die: 1-2 the seller gets angry (+50%), 3-4 full price, 5-6 half price!</li>
       <li>🎉 <b>Moussem:</b> land on it and pick one of your cities to host the festival. Its rent is doubled until the next Moussem.</li>
       <li>✈️ <b>Airports:</b> rent grows with how many you own (25/50/100/200). Land on your own airport and you can fly to any other airport for 50 Dh.</li>
-      <li>✨ <b>Baraka</b> cards are mostly blessings. 🔮 <b>Mektoub</b> cards are fate: anything goes.</li>
-      <li>🚨 <b>Douane:</b> sent there by Customs Check, a card or three doubles in a row. To get out: pay 50, use a <b>Wasta</b> card, or roll a double (3 tries max).</li>
-      <li>💰 Taxes and fines go to the <b>Souk Jackpot</b>. Whoever lands on it takes the pot.</li>
+      <li>✨ <b>Barakat Simusa</b> cards are mostly blessings. 🔮 <b>Mektoub</b> cards are fate: anything goes.</li>
+      <li>⛓️ <b>3okasha:</b> sent there by Customs Check, a card or three doubles in a row. To get out: pay 50, use a <b>Wasta</b> card, or roll a double (3 tries max).</li>
+      <li>🏖️ Taxes and fines go to the <b>Validé 😊</b> pot. Whoever lands on it takes the pot, but goes on holiday and skips their whole next turn.</li>
       <li>🤝 <b>Deals:</b> propose trades of cities, cash and Wasta cards to anyone, anytime.</li>
       <li>🏦 Short on money? Sell buildings (half price back) or mortgage cities (get half the price). If you can't pay, you're bankrupt and your creditor takes everything.</li>
       <li>🏆 Last player standing wins, or the richest (cash + cities + buildings) when the round limit is reached.</li>
@@ -249,7 +249,7 @@
     return [1 + (i - 27), 10];
   }
   function side(i) { if (i % 9 === 0) return 'corner'; return i < 9 ? 'b' : i < 18 ? 'l' : i < 27 ? 't' : 'r'; }
-  const CORNER_ICON = { go: '🚪', jail: '🛃', jackpot: '💰', gotojail: '👮' };
+  const CORNER_ICON = { go: '🚪', jail: '⛓️', jackpot: '🏖️', gotojail: '👮' };
   function buildBoard() {
     const b = $('board');
     R.BOARD.forEach((s, i) => {
@@ -262,7 +262,7 @@
       let h = '';
       if (s.kind === 'city') { el.style.setProperty('--c', R.GROUPS[s.group].color); h = `<div class="band"></div><div class="fl">${s.flag}</div><div class="tn">${esc(s.name)}</div><div class="tp">${s.price}</div>`; }
       else if (s.kind === 'air') { el.style.setProperty('--c', '#555'); h = `<div class="band"></div><div class="fl">✈️</div><div class="tn">${esc(s.name.replace(' Airport', ''))}</div><div class="tp">${s.price}</div>`; }
-      else if (s.kind === 'baraka') h = `<div class="big">✨</div><div class="tn">Baraka</div>`;
+      else if (s.kind === 'baraka') h = `<div class="big">✨</div><div class="tn">Barakat Simusa</div>`;
       else if (s.kind === 'mektoub') h = `<div class="big">🔮</div><div class="tn">Mektoub</div>`;
       else if (s.kind === 'tax') h = `<div class="big">${s.amount > 120 ? '👗' : '💍'}</div><div class="tn">${esc(s.name)}</div><div class="tp">-${s.amount}</div>`;
       else if (s.kind === 'moussem') h = `<div class="big">🎉</div><div class="tn">Moussem</div>`;
@@ -372,7 +372,7 @@
         const pd = state.pending;
         if (state.stage === 'roll') {
           if (mine.inJail) {
-            s = `You're in the Douane 🛃<small>Try ${mine.jailTurns + 1} of 3 · ${roundTxt}</small>`;
+            s = `You're in 3okasha ⛓️<small>Try ${mine.jailTurns + 1} of 3 · ${roundTxt}</small>`;
             a.push(btn('🎲 Roll for a double', 'roll', ''), btn(`Pay ${R.JAIL_FINE} Dh`, 'jailPay', 'gold', mine.cash < R.JAIL_FINE));
             if (mine.wastas && mine.wastas.length) a.push(btn(`🤝 Use Wasta (${mine.wastas.length})`, 'jailWasta', 'green'));
           } else a.push(btn('🎲 Roll the dice', 'roll', '', mine.cash < 0));
@@ -417,7 +417,7 @@
         send(o);
       });
     }
-    $('potInfo').textContent = state.phase === 'play' ? `💰 Souk Jackpot: ${state.pot} Dh` : '';
+    $('potInfo').textContent = state.phase === 'play' ? `🏖️ Validé pot: ${state.pot} Dh` : '';
   }
   let lastDiceSeq = 0;
   function btn(label, act, cls, disabled) { return `<button class="btn ${cls || ''}" data-act="${act}" ${disabled ? 'disabled' : ''}>${label}</button>`; }
@@ -427,10 +427,10 @@
     const h = state.players.map((p) => {
       const props = R.BOARD.filter((s) => state.props[s.idx] && state.props[s.idx].owner === p.id);
       const chips = props.map((s) => `<span class="chip${state.props[s.idx].mortgaged ? ' m' : ''}" style="background:${s.group ? R.GROUPS[s.group].color : '#555'}" title="${esc(s.name)}"></span>`).join('');
-      const tags = [p.id === state.hostId ? '👑 host' : '', p.bot ? '🤖 bot' : '', p.id === me.id ? 'you' : '', p.inJail ? '🛃 in Douane' : '', p.wastas && p.wastas.length ? `🤝 ${p.wastas.length} Wasta` : '', !p.connected && !p.bot ? '📴 offline' : ''].filter(Boolean).join(' · ');
+      const tags = [p.id === state.hostId ? '👑 host' : '', p.bot ? '🤖 bot' : '', p.id === me.id ? 'you' : '', p.inJail ? '⛓️ in 3okasha' : '', p.skipNext ? '😴 skips next turn' : '', p.wastas && p.wastas.length ? `🤝 ${p.wastas.length} Wasta` : '', !p.connected && !p.bot ? '📴 offline' : ''].filter(Boolean).join(' · ');
       const kick = state.phase === 'lobby' && state.hostId === me.id && p.id !== me.id ? `<button class="btn small grey" data-kick="${esc(p.id)}">✕</button>` : '';
       return `<div class="pl${c && c.id === p.id ? ' turn' : ''}${!p.connected && !p.bot ? ' off' : ''}${p.bankrupt ? ' broke' : ''}">
-        <div class="tk" style="border-color:${p.color}">${p.token}</div>
+        <div class="tk${p.inJail ? ' jailed' : ''}" style="border-color:${p.color}">${p.token}</div>
         <div class="nm">${esc(p.name)}<small>${tags}</small><div class="chips">${chips}</div></div>
         ${state.phase !== 'lobby' ? `<div class="cash${p.cash < 0 ? ' neg' : ''}">${p.cash} Dh</div>` : ''}${kick}</div>`;
     }).join('');
@@ -486,7 +486,7 @@
     const p = pl(c.for);
     const el = $('cardPop');
     el.className = 'cardPop ' + c.deck;
-    el.innerHTML = `<h4>${c.deck === 'baraka' ? '✨ Baraka' : '🔮 Mektoub'}</h4><p>${esc(c.text)}</p><div class="who">${p ? esc(p.name) + ' ' + p.token : ''} · tap to close</div>`;
+    el.innerHTML = `<h4>${c.deck === 'baraka' ? '✨ Barakat Simusa' : '🔮 Mektoub'}</h4><p>${esc(c.text)}</p><div class="who">${p ? esc(p.name) + ' ' + p.token : ''} · tap to close</div>`;
     el.hidden = false; clearTimeout(cardTimer); cardTimer = setTimeout(() => (el.hidden = true), 5500);
   }
   let initialRender = true;
@@ -513,6 +513,7 @@
       h += `<tr><td>Price</td><td>${s.price}</td></tr><tr><td>Mortgage value</td><td>${s.price / 2}</td></tr></table>`;
       const o = pr.owner && pl(pr.owner);
       h += `<p>${o ? `Owner: <b style="color:${o.color}">${o.token} ${esc(o.name)}</b>` : 'Nobody owns it yet.'}${pr.mortgaged ? ' · <b>mortgaged</b>' : ''}${pr.houses ? ' · ' + (pr.houses === 4 ? 'palace 🏰' : pr.houses + ' riad(s)') : ''}${state.festival === i ? ' · 🎉 Moussem here (x2)' : ''}${o ? ` · current rent <b>${R.rentFor(state, i)}</b>` : ''}</p>`;
+      if (s.note) h += `<p><b>${esc(s.note)}</b></p>`;
       if (o && o.id === me.id && state.phase === 'play') {
         const acts = [];
         const myTurn = R.cur(state).id === me.id;
@@ -526,12 +527,12 @@
     } else {
       const desc = {
         go: 'Every time you pass or land here, collect 200 Dh. Ahlan wa sahlan!',
-        jail: 'The Douane. If you were sent here, you are stuck: pay 50, use a Wasta card, or roll a double (3 tries). Otherwise you are just passing through.',
-        jackpot: `All taxes and fines land in this pot. Whoever stops here takes it all. Current pot: ${state.pot} Dh.`,
-        gotojail: 'Customs check! Go straight to the Douane. You do not pass Bab Lmdina.',
-        baraka: 'Draw a Baraka card: blessings, gifts and lucky trips (plus a Wasta card).',
+        jail: '3okasha. If you were sent here, you are stuck: pay 50, use a Wasta card, or roll a double (3 tries). Otherwise you are just passing through.',
+        jackpot: `Validé 😊 All taxes and fines land in this pot. Whoever stops here takes it all, then goes on holiday and skips their whole next turn. Current pot: ${state.pot} Dh.`,
+        gotojail: 'Customs check! Go straight to 3okasha. You do not pass Bab Lmdina.',
+        baraka: 'Draw a baraka card :blessing ,gft… si mousssa l9ass lik lkar-mossa 😱',
         mektoub: 'Draw a Mektoub card: it is written... good or bad, who knows.',
-        tax: `Pay ${s.amount} Dh into the Souk Jackpot.`,
+        tax: s.amount === 100 ? 'Pay 100 dirham Ahmida 😉' : `Pay ${s.amount} Dh into the Validé pot.`,
         moussem: 'Festival time! Choose one of your cities to host the Moussem: its rent is doubled until someone lands here again.',
       }[s.kind];
       h += `<h2>${esc(s.name)}</h2><p>${esc(desc)}</p>`;

@@ -1,6 +1,6 @@
 # Rihla · رحلة
 
-An original online city-trading board game for friends. Roll the dice, buy cities from Merzouga to Casablanca, Cairo and Rio, build riads and palaces, bargain at the souk, host the Moussem and trade.
+An original online city-trading board game for friends. Roll the dice, buy cities from Youssoufia to Paris, Cairo, Rio and New York, build riads and palaces, bargain at the souk, host the Moussem and trade.
 
 **Play:** open the site, write your name, press *Create a room*, and send the invite link to your friends. Everyone plays from their own phone or laptop.
 

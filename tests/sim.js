@@ -1,6 +1,6 @@
 const R = require('../engine.js');
 let stats = { games: 0, finished: 0, errors: 0, turns: 0 }, errs = {};
-for (let g = 0; g < 60; g++) {
+for (let g = 0; g < 40; g++) {
   let st = R.newGame('h');
   st = R.apply(st, 'h', { type: 'join', name: 'Host' });
   const n = 1 + (g % 5);

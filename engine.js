@@ -5,11 +5,11 @@
 
   // ---------- Board ----------
   const GROUPS = {
-    sahara:  { name: 'Sahara',        color: '#8d5a3b', house: 50 },
-    rif:     { name: 'Rif & North',   color: '#5fb4e6', house: 50 },
+    sahara:  { name: 'Bled',        color: '#8d5a3b', house: 50 },
+    rif:     { name: 'Algeria',   color: '#5fb4e6', house: 50 },
     latina:  { name: 'Latina Soul',   color: '#e0559b', house: 100 },
     levant:  { name: 'Levant & Tunis',color: '#f08a24', house: 100 },
-    imperial:{ name: 'Imperial Cities',color:'#d63a2f', house: 150 },
+    imperial:{ name: 'Europe',color:'#d63a2f', house: 150 },
     samba:   { name: 'Samba & Tango', color: '#f2c12e', house: 150 },
     nile:    { name: 'Nile & Gulf',   color: '#1f9d63', house: 200 },
     crown:   { name: 'The Crown',     color: '#2a3f9e', house: 200 },
@@ -19,41 +19,41 @@
   const S = (o) => o;
   const BOARD = [
     S({ kind: 'go', name: 'Bab Lmdina', sub: 'Collect 200 when you pass' }),
-    S({ kind: 'city', name: 'Merzouga', flag: '🇲🇦', group: 'sahara', price: 60, base: 2 }),
-    S({ kind: 'baraka', name: 'Baraka' }),
-    S({ kind: 'city', name: 'Ouarzazate', flag: '🇲🇦', group: 'sahara', price: 60, base: 4 }),
-    S({ kind: 'tax', name: 'Wedding Season', sub: 'Pay 100', amount: 100 }),
+    S({ kind: 'city', name: 'Youssoufia', flag: '🇲🇦', group: 'sahara', price: 60, base: 2 }),
+    S({ kind: 'baraka', name: 'Barakat Simusa' }),
+    S({ kind: 'city', name: 'Bouznika', flag: '🇲🇦', group: 'sahara', price: 60, base: 4 }),
+    S({ kind: 'tax', name: 'Wedding Season', sub: 'Pay 100 dirham Ahmida 😉', amount: 100 }),
     S({ kind: 'air', name: 'Tanger Airport', flag: '✈️', price: 200 }),
-    S({ kind: 'city', name: 'Chefchaouen', flag: '🇲🇦', group: 'rif', price: 100, base: 6 }),
-    S({ kind: 'city', name: 'Tétouan', flag: '🇲🇦', group: 'rif', price: 100, base: 6 }),
-    S({ kind: 'city', name: 'Al Hoceïma', flag: '🇲🇦', group: 'rif', price: 120, base: 8 }),
-    S({ kind: 'jail', name: 'Douane', sub: 'Just passing through' }),
+    S({ kind: 'city', name: 'Ain ouda', flag: '🇩🇿', group: 'rif', price: 100, base: 6 }),
+    S({ kind: 'city', name: 'Aïn tchaoumini', flag: '🇩🇿', group: 'rif', price: 100, base: 6 }),
+    S({ kind: 'city', name: 'Tizi ouzou', flag: '🇩🇿', group: 'rif', price: 120, base: 8 }),
+    S({ kind: 'jail', name: '3okasha', sub: 'Just passing through' }),
     S({ kind: 'city', name: 'La Havana', flag: '🇨🇺', group: 'latina', price: 140, base: 10 }),
-    S({ kind: 'city', name: 'Cusco', flag: '🇵🇪', group: 'latina', price: 140, base: 10 }),
+    S({ kind: 'city', name: 'Cartagena', flag: '🇨🇴', group: 'latina', price: 140, base: 10 }),
     S({ kind: 'moussem', name: 'Moussem', sub: 'Festival! x2 rent' }),
-    S({ kind: 'city', name: 'Bogotá', flag: '🇨🇴', group: 'latina', price: 160, base: 12 }),
+    S({ kind: 'city', name: 'Blade che guevara', flag: '🇦🇷', group: 'latina', price: 160, base: 12 }),
     S({ kind: 'air', name: 'Agadir Airport', flag: '✈️', price: 200 }),
     S({ kind: 'city', name: 'Tunis', flag: '🇹🇳', group: 'levant', price: 180, base: 14 }),
     S({ kind: 'city', name: 'Amman', flag: '🇯🇴', group: 'levant', price: 180, base: 14 }),
     S({ kind: 'city', name: 'Beirut', flag: '🇱🇧', group: 'levant', price: 200, base: 16 }),
-    S({ kind: 'jackpot', name: 'Souk Jackpot', sub: 'Take the pot' }),
-    S({ kind: 'city', name: 'Meknès', flag: '🇲🇦', group: 'imperial', price: 220, base: 18 }),
+    S({ kind: 'jackpot', name: 'Validé 😊', sub: 'Take the pot, skip a turn' }),
+    S({ kind: 'city', name: 'Berlin', flag: '🇩🇪', group: 'imperial', price: 220, base: 18 }),
     S({ kind: 'mektoub', name: 'Mektoub' }),
-    S({ kind: 'city', name: 'Fès', flag: '🇲🇦', group: 'imperial', price: 220, base: 18 }),
-    S({ kind: 'city', name: 'Rabat', flag: '🇲🇦', group: 'imperial', price: 240, base: 20 }),
-    S({ kind: 'air', name: 'Essaouira Airport', flag: '✈️', price: 200 }),
-    S({ kind: 'city', name: 'Ciudad de México', flag: '🇲🇽', group: 'samba', price: 260, base: 22 }),
+    S({ kind: 'city', name: 'Bruxelles', flag: '🇧🇪', group: 'imperial', price: 220, base: 18 }),
+    S({ kind: 'city', name: 'Paris', flag: '🇫🇷', group: 'imperial', price: 240, base: 20 }),
+    S({ kind: 'air', name: 'Marrakech Airport', flag: '✈️', price: 200 }),
+    S({ kind: 'city', name: 'Mexico City', flag: '🇲🇽', group: 'samba', price: 260, base: 22 }),
     S({ kind: 'city', name: 'Buenos Aires', flag: '🇦🇷', group: 'samba', price: 260, base: 22 }),
     S({ kind: 'city', name: 'Rio de Janeiro', flag: '🇧🇷', group: 'samba', price: 280, base: 24 }),
-    S({ kind: 'gotojail', name: 'Customs Check', sub: 'Go to Douane' }),
+    S({ kind: 'gotojail', name: 'Customs Check', sub: 'Go to 3okasha' }),
     S({ kind: 'city', name: 'Cairo', flag: '🇪🇬', group: 'nile', price: 300, base: 26 }),
     S({ kind: 'city', name: 'Doha', flag: '🇶🇦', group: 'nile', price: 300, base: 26 }),
     S({ kind: 'mektoub', name: 'Mektoub' }),
     S({ kind: 'city', name: 'Dubai', flag: '🇦🇪', group: 'nile', price: 320, base: 28 }),
     S({ kind: 'air', name: 'Oujda Airport', flag: '✈️', price: 200 }),
-    S({ kind: 'city', name: 'Marrakech', flag: '🇲🇦', group: 'crown', price: 350, base: 35 }),
-    S({ kind: 'tax', name: 'Caftan Fitting', sub: 'Pay 150', amount: 150 }),
-    S({ kind: 'city', name: 'Casablanca', flag: '🇲🇦', group: 'crown', price: 400, base: 50 }),
+    S({ kind: 'city', name: 'San Francisco', flag: '🇺🇸', group: 'crown', price: 350, base: 35 }),
+    S({ kind: 'tax', name: 'Ghrama lchikhat', sub: 'Pay 150', amount: 150 }),
+    S({ kind: 'city', name: 'New York', flag: '🇺🇸', group: 'crown', note: 'Yarbe myti7ch fiha rayan', price: 400, base: 50 }),
   ];
   const N = BOARD.length; // 36
   const JAIL = 9, GO_MONEY = 200, JAIL_FINE = 50, FLY_FEE = 50;
@@ -82,26 +82,26 @@
     { t: 'Your mint tea is the best in the neighbourhood. Every player pays you 20 for a glass.', a: ['each', 20] },
     { t: 'Your cousin is getting married. Every player gives you 10 as a gift.', a: ['each', 10] },
     { t: 'Road trip to Bab Lmdina! Advance there and collect 200.', a: ['goto', 0] },
-    { t: 'Weekend in Chefchaouen. Advance there (collect 200 if you pass Bab Lmdina).', a: ['goto', 6] },
-    { t: 'Business class upgrade! Advance to Casablanca.', a: ['goto', 35] },
+    { t: 'Weekend in Ain ouda. Advance there (collect 200 if you pass Bab Lmdina).', a: ['goto', 6] },
+    { t: 'Business class upgrade! Advance to New York.', a: ['goto', 35] },
     { t: 'Cheap flight promo. Go to the nearest airport (pay normal rent if it is owned).', a: ['nearestAir'] },
-    { t: 'WASTA! You know someone at the Douane. Keep this card to get out for free.', a: ['wasta'] },
+    { t: 'WASTA! You know someone at 3okasha. Keep this card to get out for free.', a: ['wasta'] },
     { t: 'Henna night tips were generous. Collect 40.', a: ['cash', 40] },
   ];
   const MEKTOUB = [
     { t: 'Speed camera on the autoroute. Pay 60.', a: ['cash', -60] },
     { t: 'Your phone fell in the hammam bucket. Pay 80.', a: ['cash', -80] },
-    { t: 'Customs found 12 kilos of chebakia in your suitcase. Go straight to Douane!', a: ['jail'] },
+    { t: 'Customs found 12 kilos of chebakia in your suitcase. Go straight to 3okasha!', a: ['jail'] },
     { t: 'You forgot your keys. Go back 3 spaces.', a: ['back', 3] },
     { t: 'Renovation season. Pay 40 per riad and 115 per palace you own.', a: ['repairs', 40, 115] },
     { t: 'Your in-laws are visiting for a week. Pay 100 for the feasts.', a: ['cash', -100] },
-    { t: 'Lost in the Fès medina... you end up in Fès. Advance there (collect 200 if you pass Bab Lmdina).', a: ['goto', 21] },
+    { t: 'Lost in the streets of Bruxelles... Advance to Bruxelles (collect 200 if you pass Bab Lmdina).', a: ['goto', 21] },
     { t: 'You ate the last msemen. Pay each player 25 as an apology.', a: ['each', -25] },
     { t: 'The petit taxi took "the scenic route". Pay 30.', a: ['cash', -30] },
     { t: 'Morocco won the match! Everyone dances in the street. Every player collects 50.', a: ['all', 50] },
     { t: 'You helped a stranger with directions. He was a film producer! Collect 100.', a: ['cash', 100] },
-    { t: 'Wedding invitation in Marrakech. Fly there now (collect 200 if you pass Bab Lmdina).', a: ['goto', 33] },
-    { t: 'WASTA! Your uncle knows the chief. Keep this card to get out of Douane free.', a: ['wasta'] },
+    { t: 'Wedding invitation in San Francisco. Fly there now (collect 200 if you pass Bab Lmdina).', a: ['goto', 33] },
+    { t: 'WASTA! Your uncle knows the chief. Keep this card to get out of 3okasha free.', a: ['wasta'] },
     { t: 'Bad exchange rate at the airport. Pay 50.', a: ['cash', -50] },
   ];
 
@@ -176,7 +176,7 @@
 
   function sendToJail(st, p) {
     p.pos = JAIL; p.inJail = true; p.jailTurns = 0; st.doubles = 0;
-    log(st, `🚨 ${p.name} goes to the Douane!`, 'bad');
+    log(st, `🚨 ${p.name} goes to 3okasha!`, 'bad');
     st.stage = 'done'; st.pending = null; st.jailedThisTurn = true;
   }
 
@@ -196,10 +196,12 @@
       }
     } else if (s.kind === 'tax') {
       pay(st, p.id, 'pot', s.amount);
-      log(st, `${p.name} paid ${s.amount} Dh (${s.name}) into the Souk pot.`, 'bad');
+      log(st, `${p.name} paid ${s.amount} Dh (${s.name}) into the Validé pot.`, 'bad');
     } else if (s.kind === 'jackpot') {
-      if (st.pot > 0) { log(st, `💰 ${p.name} takes the Souk Jackpot: ${st.pot} Dh!`, 'good'); p.cash += st.pot; st.pot = 0; }
-      else log(st, `${p.name} visits the souk. The pot is empty.`);
+      if (st.pot > 0) { log(st, `🏖️ Validé! ${p.name} takes the pot: ${st.pot} Dh!`, 'good'); p.cash += st.pot; st.pot = 0; }
+      else log(st, `🏖️ Validé! ${p.name} goes on holiday (the pot is empty).`);
+      p.skipNext = true;
+      log(st, `😴 ${p.name} will rest and skip their next turn.`);
     } else if (s.kind === 'gotojail') {
       sendToJail(st, p);
     } else if (s.kind === 'baraka' || s.kind === 'mektoub') {
@@ -217,7 +219,7 @@
     const i = st.decks[deck].shift();
     const c = D[i];
     st.card = { deck, text: c.t, for: p.id, id: ++st.seq };
-    log(st, `${deck === 'baraka' ? '✨ Baraka' : '🔮 Mektoub'} for ${p.name}: ${c.t}`, 'card');
+    log(st, `${deck === 'baraka' ? '✨ Barakat Simusa' : '🔮 Mektoub'} for ${p.name}: ${c.t}`, 'card');
     const [type, x, y] = c.a;
     if (type === 'cash') { if (x > 0) p.cash += x; else pay(st, p.id, 'pot', -x); }
     else if (type === 'each') {
@@ -246,7 +248,14 @@
     do {
       i = (i + 1) % st.players.length;
       if (i === 0) st.round++;
-    } while (st.players[i].bankrupt);
+      if (st.players[i].bankrupt) continue;
+      if (st.players[i].skipNext && active(st).length > 1) {
+        st.players[i].skipNext = false;
+        log(st, `😴 ${st.players[i].name} is on holiday at Validé and skips this turn.`);
+        continue;
+      }
+      break;
+    } while (true);
     st.turn = i; st.stage = 'roll'; st.dice = [0, 0];
     if (st.settings.maxRounds && st.round > st.settings.maxRounds) return finish(st);
     log(st, `— ${st.players[i].name}'s turn —`, 'turn');
@@ -341,7 +350,7 @@
         const dbl = d[0] === d[1], tot = d[0] + d[1];
         log(st, `🎲 ${me.name} rolled ${d[0]} + ${d[1]}${dbl ? ' (double!)' : ''}`);
         if (me.inJail) {
-          if (dbl) { me.inJail = false; me.jailTurns = 0; log(st, `${me.name} rolled a double and walks out of the Douane.`, 'good'); moveTo(st, me, (me.pos + tot) % N, true); st.doubles = 3; /* no extra roll */ if (st.stage === 'roll') st.stage = 'done'; return st; }
+          if (dbl) { me.inJail = false; me.jailTurns = 0; log(st, `${me.name} rolled a double and walks out of 3okasha.`, 'good'); moveTo(st, me, (me.pos + tot) % N, true); st.doubles = 3; /* no extra roll */ if (st.stage === 'roll') st.stage = 'done'; return st; }
           me.jailTurns++;
           if (me.jailTurns >= 3) {
             pay(st, me.id, 'pot', JAIL_FINE); me.inJail = false; me.jailTurns = 0;
@@ -363,11 +372,11 @@
           const w = me.wastas.pop();
           const deck = w.startsWith('baraka') ? 'baraka' : 'mektoub';
           st.decks[deck].push(+w.slice(deck.length));
-          log(st, `🤝 ${me.name} used Wasta and left the Douane.`, 'good');
+          log(st, `🤝 ${me.name} used Wasta and left 3okasha.`, 'good');
         } else {
           if (me.cash < JAIL_FINE) err('Not enough cash.');
           pay(st, me.id, 'pot', JAIL_FINE);
-          log(st, `${me.name} paid ${JAIL_FINE} Dh to leave the Douane.`);
+          log(st, `${me.name} paid ${JAIL_FINE} Dh to leave 3okasha.`);
         }
         me.inJail = false; me.jailTurns = 0; st.doubles = 0;
         return st;
