@@ -42,7 +42,7 @@
       [[30, 34], [42, 26], [56, 25], [69, 32], [76, 44], [24, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#2b1d14" stroke="#1b1b1b" stroke-width="2"/>`).join('') +
       face(SK[3]) + `<circle cx="40" cy="54" r="6" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="60" cy="54" r="6" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="41" cy="55" r="3" fill="#1b1b1b"/><circle cx="61" cy="55" r="3" fill="#1b1b1b"/>` +
       `<ellipse cx="50" cy="69" rx="6" ry="5" fill="#7a1010"/><path d="M47 72 Q50 77 53 72" fill="#ff7b9c"/>` },
-    { id: 'sahbi', name: 'Sahbi', draw: () =>
+    { id: 'sahbi', name: 'Grrr aw9 grr', draw: () =>
       `<path d="M28 88 Q50 78 72 88 L72 100 L28 100Z" fill="#f3ead8" stroke="#1b1b1b" stroke-width="2"/>` +
       `<path d="M22 50 L20 34 L28 38 L28 24 L37 31 L42 18 L49 28 L57 16 L61 29 L70 20 L71 33 L80 30 L78 50 Z" fill="#3b2a1e" stroke="#1b1b1b" stroke-width="2"/>` +
       face(SK[1]) +
