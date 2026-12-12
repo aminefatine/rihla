@@ -42,27 +42,13 @@
       [[30, 34], [42, 26], [56, 25], [69, 32], [76, 44], [24, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#2b1d14" stroke="#1b1b1b" stroke-width="2"/>`).join('') +
       face(SK[3]) + `<circle cx="40" cy="54" r="6" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="60" cy="54" r="6" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="41" cy="55" r="3" fill="#1b1b1b"/><circle cx="61" cy="55" r="3" fill="#1b1b1b"/>` +
       `<ellipse cx="50" cy="69" rx="6" ry="5" fill="#7a1010"/><path d="M47 72 Q50 77 53 72" fill="#ff7b9c"/>` },
-    { id: 'sahbi', name: 'Grrr aw9 grr', draw: () =>
-      `<path d="M28 88 Q50 78 72 88 L72 100 L28 100Z" fill="#f3ead8" stroke="#1b1b1b" stroke-width="2"/>` +
-      `<path d="M22 50 L20 34 L28 38 L28 24 L37 31 L42 18 L49 28 L57 16 L61 29 L70 20 L71 33 L80 30 L78 50 Z" fill="#3b2a1e" stroke="#1b1b1b" stroke-width="2"/>` +
-      face(SK[1]) +
-      `<path d="M32 44 L45 49 M68 44 L55 49" stroke="#1b1b1b" stroke-width="4.5" stroke-linecap="round"/>` +
-      `<circle cx="40" cy="54" r="5.5" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="60" cy="54" r="5.5" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="40" cy="54" r="2.5" fill="#1b1b1b"/><circle cx="60" cy="54" r="2.5" fill="#1b1b1b"/>` +
-      `<path d="M38 64 Q50 60 62 64 Q62 80 50 81 Q38 80 38 64Z" fill="#6b0f0f" stroke="#1b1b1b" stroke-width="2.5"/><path d="M40 64.5 Q50 61.5 60 64.5 L59 68 Q50 66 41 68Z" fill="#fff"/><ellipse cx="50" cy="76" rx="6" ry="3.5" fill="#ff7b9c"/>` +
-      `<path d="M42 82 Q50 92 58 82 Q50 86 42 82Z" fill="#3b2a1e"/>` },
-    { id: 'charokhani', name: 'Charokhani', draw: () =>
-      `<path d="M18 100 Q18 80 34 76 L66 76 Q82 80 82 100Z" fill="#d62828" stroke="#1b1b1b" stroke-width="2"/><path d="M22 90 L78 90 L80 96 L20 96Z" fill="#fff"/><line x1="50" y1="80" x2="50" y2="100" stroke="#fff" stroke-width="2"/>` +
-      `<path d="M24 50 Q22 16 50 14 Q78 16 76 50 Z" fill="#fafafa" stroke="#1b1b1b" stroke-width="2.5"/>` +
-      `<path d="M28 24 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l4 3 M26 32 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4 M25 40 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4" stroke="#1b1b1b" stroke-width="2.6" fill="none"/>` +
-      `<rect x="27" y="46" width="46" height="14" rx="5" fill="${SK[1]}" stroke="#1b1b1b" stroke-width="2"/>` +
-      `<path d="M34 51 l8 1.5 M66 51 l-8 1.5" stroke="#1b1b1b" stroke-width="2.5" stroke-linecap="round"/><circle cx="41" cy="55" r="2.8" fill="#1b1b1b"/><circle cx="59" cy="55" r="2.8" fill="#1b1b1b"/>` +
-      `<path d="M24 58 Q50 54 76 58 L74 78 Q50 84 26 78Z" fill="#c1121f" stroke="#1b1b1b" stroke-width="2.5"/>` +
-      `<path d="M44 62 L47 76 M53 62 L50 76 M44 62 L53 62" stroke="#1b1b1b" stroke-width="3" fill="none"/><path d="M38 64 l3 6 M62 64 l-3 6" stroke="#fff" stroke-width="2"/>` +
-      `<path d="M26 78 l-3 10 M31 80 l-2 10 M36 81 l-1 10" stroke="#a40e1a" stroke-width="2.5" stroke-linecap="round"/>` },
+    { id: 'sahbi', name: 'Grrr aw9 grr', img: 'chars/grrr.jpg' },
+    { id: 'charokhani', name: 'Charokhani', img: 'chars/charokhani.jpg' },
   ];
   function svg(id, color) {
     const c = CHARS.find((x) => x.id === id);
     if (!c) return '';
+    if (c.img) return `<img class="av" src="${c.img}" alt="">`;
     return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="50" fill="${color || '#888'}"/>${c.draw()}</svg>`;
   }
   root.RihlaChars = { CHARS, svg, ids: CHARS.map((c) => c.id) };
