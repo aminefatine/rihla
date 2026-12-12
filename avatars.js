@@ -46,6 +46,7 @@
     { id: 'charokhani', name: 'Charokhani', img: 'chars/charokhani.jpg' },
     { id: 'jessy', name: 'Jessy', img: 'chars/jessy.jpg' },
     { id: 'qwela', name: 'Qwela', img: 'chars/qwela.jpg' },
+    { id: 'jojo', name: 'Jojo', img: 'chars/jojo.jpg' },
   ];
   function svg(id, color) {
     const c = CHARS.find((x) => x.id === id);
