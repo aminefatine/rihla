@@ -217,3 +217,16 @@ button, input, select { font: inherit; }
 .pl .tk { border: 3px solid #fff; box-shadow: 0 0 0 2px #000; width: 30px; height: 30px; }
 .cdot { display: inline-block; width: .85em; height: .85em; border-radius: 50%; vertical-align: -0.05em; border: 2px solid #fff; box-shadow: 0 0 0 1px #000; }
 .pawn.jailed::after, .pl .tk.jailed::after { background: repeating-linear-gradient(90deg, transparent 0 16%, #fff 16% 22%, #000 22% 28%); }
+
+/* characters */
+.chars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.chr { background: #fff; border: 2px solid var(--sand2); border-radius: 12px; padding: 4px 2px 3px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.chr svg, .chr .av, .chr .plain { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; }
+.chr .cam { background: #eee; }
+.chr small { font-size: 10px; font-weight: 800; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.chr.sel { border-color: var(--terra); background: #ffe8d6; }
+.chr:disabled { opacity: .3; cursor: not-allowed; }
+.av { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.pawn, .pl .tk { overflow: visible; }
+.pawn svg, .pl .tk svg { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.pawn:has(svg), .pawn:has(.av) { width: 1.8em; height: 1.8em; }

@@ -71,6 +71,12 @@
   // Pieces are plain strong colours (the token IS the colour).
   const TOKENS = ['#d62828', '#1d4ed8', '#15803d', '#7e22ce', '#111111', '#ea580c', '#db2777', '#0e7490'];
   const COLORS = TOKENS;
+  const CHAR_IDS = ['ahmida', 'hajja', 'chikha', 'simoussa', 'rayan', 'lalla', 'moultaxi', 'pipiya'];
+  const okPhoto = (x) => typeof x === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x) && x.length < 16000;
+  function setLook(st, me, a) {
+    if (a.char !== undefined) { const c = String(a.char || ''); if (!c) me.char = ''; else if (CHAR_IDS.includes(c) && !st.players.some((p) => p !== me && p.char === c)) me.char = c; }
+    if (a.photo !== undefined) me.photo = okPhoto(a.photo) ? a.photo : '';
+  }
 
   // ---------- Cards (original texts) ----------
   const BARAKA = [
@@ -304,13 +310,14 @@
 
     // Lobby
     if (t === 'join') {
-      if (me) { me.name = clean(a.name) || me.name; if (TOKENS.includes(a.token) && !st.players.some((p) => p !== me && p.token === a.token)) { me.token = a.token; me.color = a.token; } me.connected = true; return st; }
+      if (me) { me.name = clean(a.name) || me.name; if (TOKENS.includes(a.token) && !st.players.some((p) => p !== me && p.token === a.token)) { me.token = a.token; me.color = a.token; } setLook(st, me, a); me.connected = true; return st; }
       if ((st.banned || []).includes(pid)) err('The host removed you from this room.');
       if (st.phase !== 'lobby') err('The game already started.');
       if (st.players.length >= 8) err('Room is full (8 players).');
       let token = TOKENS.includes(a.token) && !st.players.some((p) => p.token === a.token) ? a.token : TOKENS.find((tk) => !st.players.some((p) => p.token === tk));
       const color = token;
       st.players.push({ id: pid, name: clean(a.name) || 'Player', token, color, cash: 0, pos: 0, inJail: false, jailTurns: 0, wastas: [], bankrupt: false, bot: !!a.bot, connected: true });
+      setLook(st, st.players[st.players.length - 1], a);
       log(st, `${clean(a.name) || 'Player'} joined the room.`);
       return st;
     }

@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   const R = window.Rihla;
+  R.RC = window.RihlaChars;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const qs = new URLSearchParams(location.search);
@@ -14,6 +15,14 @@
   try { me = JSON.parse(localStorage.getItem('rihla-me') || '{}'); } catch (e) {}
   if (!me.id) me.id = 'p' + Math.random().toString(36).slice(2, 11);
   if (!R.TOKENS.includes(me.token)) me.token = R.TOKENS[Math.floor(Math.random() * 6)];
+  if (!R.RC.ids.includes(me.char)) me.char = '';
+  if (typeof me.photo !== 'string') me.photo = '';
+  const look = () => ({ char: me.char, photo: me.photo });
+  function avatar(p) {
+    if (p.photo && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.photo)) return `<img class="av" src="${p.photo}" alt="">`;
+    if (p.char) return R.RC.svg(p.char, p.color);
+    return '';
+  }
   const dot = (p) => `<span class="cdot" style="background:${p.color}"></span>`;
   const saveMe = () => localStorage.setItem('rihla-me', JSON.stringify(me));
   saveMe();
@@ -79,14 +88,56 @@
   $('muteBtn').onclick = () => { muted = !muted; localStorage.setItem('rihla-muted', muted ? '1' : '0'); setMuteBtn(); if (!muted) sfx('dice'); };
   setMuteBtn();
 
+  // ---------- CHARACTER PICKER ----------
+  function sendHello(c) { c.send(Object.assign({ t: 'hello', id: me.id, name: me.name, token: me.token }, look())); }
+  function pushLook() {
+    if (!state) return;
+    if (isHost) send(Object.assign({ type: 'join', name: me.name, token: me.token }, look()));
+    else if (conn && conn.open) sendHello(conn);
+  }
+  function renderCharPick(box, st) {
+    if (!box) return;
+    const taken = (id) => st && st.players.some((p) => p.char === id && p.id !== me.id);
+    const col = (st && myself() && myself().color) || me.token;
+    let h = `<button class="chr${!me.char && !me.photo ? ' sel' : ''}" data-ch="" title="Just my colour"><span class="plain" style="background:${col}"></span><small>Colour</small></button>`;
+    h += R.RC.CHARS.map((c) => `<button class="chr${me.char === c.id && !me.photo ? ' sel' : ''}" data-ch="${c.id}" ${taken(c.id) ? 'disabled' : ''}>${R.RC.svg(c.id, col)}<small>${esc(c.name)}</small></button>`).join('');
+    h += `<button class="chr${me.photo ? ' sel' : ''}" data-ch="@photo">${me.photo ? `<img class="av" src="${me.photo}" alt="">` : '<span class="plain cam">📷</span>'}<small>My photo</small></button>`;
+    box.innerHTML = h;
+    box.querySelectorAll('[data-ch]').forEach((b) => b.onclick = () => {
+      const v = b.dataset.ch;
+      if (v === '@photo') return pickPhoto(() => { renderCharPick(box, st && state); pushLook(); });
+      me.char = v; me.photo = ''; saveMe(); renderCharPick(box, st && state); pushLook();
+    });
+  }
+  function pickPhoto(done) {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        const S = 72, cv = document.createElement('canvas'); cv.width = cv.height = S;
+        const m = Math.min(img.width, img.height);
+        cv.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+        let q = 0.75, url = cv.toDataURL('image/jpeg', q);
+        while (url.length > 15000 && q > 0.3) { q -= 0.1; url = cv.toDataURL('image/jpeg', q); }
+        URL.revokeObjectURL(img.src);
+        me.photo = url; me.char = ''; saveMe(); done();
+      };
+      img.onerror = () => toast('Could not read that picture.', true);
+      img.src = URL.createObjectURL(f);
+    };
+    inp.click();
+  }
+
   // ---------- HOME ----------
   function showHome() {
     $('home').hidden = false; $('game').hidden = true; $('roomInfo').hidden = true;
     $('nameIn').value = me.name || '';
+    renderCharPick($('charPick'), null);
     const tp = $('tokenPick'); tp.innerHTML = '';
     R.TOKENS.forEach((t) => {
       const b = document.createElement('button'); b.className = 'tok' + (t === me.token ? ' sel' : ''); b.style.background = t; b.title = 'Pick this colour';
-      b.onclick = () => { me.token = t; saveMe(); [...tp.children].forEach((c) => c.classList.toggle('sel', c === b)); };
+      b.onclick = () => { me.token = t; saveMe(); [...tp.children].forEach((c) => c.classList.toggle('sel', c === b)); renderCharPick($('charPick'), null); };
       tp.appendChild(b);
     });
     if (qs.get('join')) $('codeIn').value = qs.get('join');
@@ -172,7 +223,7 @@
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(hostKey()) || 'null'); } catch (e) {}
     state = saved || R.newGame(me.id);
-    if (!R.P(state, me.id)) { try { state = R.apply(state, me.id, { type: 'join', name: me.name, token: me.token }); } catch (e) { toast(e.message, true); } }
+    if (!R.P(state, me.id)) { try { state = R.apply(state, me.id, Object.assign({ type: 'join', name: me.name, token: me.token }, look())); } catch (e) { toast(e.message, true); } }
     state.players.forEach((p) => { if (!p.bot && p.id !== me.id) p.connected = false; });
     commit();
     openHostPeer(0);
@@ -207,7 +258,7 @@
       for (const [oc, id] of conns) if (id === pid && oc !== c) { conns.delete(oc); try { oc.close(); } catch (e) {} }
       conns.set(c, pid);
       try {
-        state = R.apply(state, pid, { type: 'join', name: msg.name, token: msg.token });
+        state = R.apply(state, pid, { type: 'join', name: msg.name, token: msg.token, char: msg.char, photo: msg.photo });
         commit();
       } catch (e) {
         c.send({ t: 'state', s: state });
@@ -279,7 +330,7 @@
     const c = peer.connect(PEER_PREFIX + room, { reliable: true, serialization: 'json' });
     conn = c;
     const t = setTimeout(() => { if (!c.open) { setNet('off'); scheduleRetry(1000); } }, 12000);
-    c.on('open', () => { clearTimeout(t); setNet('on'); setStatusNote(''); c.send({ t: 'hello', id: me.id, name: me.name, token: me.token }); });
+    c.on('open', () => { clearTimeout(t); setNet('on'); setStatusNote(''); sendHello(c); });
     c.on('data', (msg) => {
       if (!msg) return;
       if (msg.t === 'state') { state = msg.s; render(); }
@@ -361,7 +412,7 @@
     let h = `<h3>Lobby</h3><div class="lobbyBox">
       <div>Share this link with your friends:</div><div class="shareLink">${esc(url)}</div>
       <div class="shareRow"><button class="btn small" data-a="invite">📨 Invite</button></div>
-      <div class="lbl">Your colour</div><div class="tokens">${R.TOKENS.map((t) => {
+      <div class="lbl">Your character</div><div class="chars" id="lobbyChars"></div><div class="lbl">Your colour</div><div class="tokens">${R.TOKENS.map((t) => {
         const taken = state.players.some((p) => p.token === t && p.id !== me.id);
         const mine = myself() && myself().token === t;
         return `<button class="tok${mine ? ' sel' : ''}" data-tok="${t}" style="background:${t}" ${taken ? 'disabled' : ''}></button>`; }).join('')}</div>`;
@@ -378,11 +429,13 @@
     const lp = $('lobbyPanel');
     if (lp.dataset.h !== h) {
       lp.dataset.h = h; lp.innerHTML = h;
-      lp.querySelectorAll('[data-tok]').forEach((b) => b.onclick = () => { me.token = b.dataset.tok; saveMe(); if (isHost) send({ type: 'join', name: me.name, token: me.token }); else conn && conn.open && conn.send({ t: 'hello', id: me.id, name: me.name, token: me.token }); });
+      lp.querySelectorAll('[data-tok]').forEach((b) => b.onclick = () => { me.token = b.dataset.tok; saveMe(); pushLook(); });
       lp.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { const a = b.dataset.a; if (a === 'invite') showInvite(); else send({ type: a }); });
       const sc = $('sCash'), sr = $('sRounds');
       if (sc) sc.onchange = sr.onchange = () => send({ type: 'settings', startCash: +sc.value, maxRounds: +sr.value });
     }
+    const lc = $('lobbyChars'); const key = JSON.stringify(state.players.map((p) => [p.char, p.color, p.id === me.id && p.photo ? 1 : 0])) + me.char + (me.photo ? 1 : 0);
+    if (lc && lc.dataset.k !== key) { lc.dataset.k = key; renderCharPick(lc, state); }
   }
 
   function renderBoard() {
@@ -399,7 +452,7 @@
       el.classList.toggle('mort', !!(pr && pr.mortgaged));
       const dyn = el.querySelector('.dyn'); if (dyn.dataset.h !== d) { dyn.dataset.h = d; dyn.innerHTML = d; }
       const here = state.phase === 'lobby' ? [] : state.players.filter((p) => !p.bankrupt && p.pos === i);
-      const th = here.map((p) => `<div class="pawn${p.inJail ? ' jailed' : ''}" data-p="${esc(p.id)}" style="background:${p.color}" title="${esc(p.name)}"></div>`).join('');
+      const th = here.map((p) => `<div class="pawn${p.inJail ? ' jailed' : ''}" data-p="${esc(p.id)}" style="background:${p.color}" title="${esc(p.name)}">${avatar(p)}</div>`).join('');
       const tk = el.querySelector('.toks');
       if (tk.dataset.h !== th) { tk.dataset.h = th; tk.innerHTML = th; }
     });
@@ -491,7 +544,7 @@
       const tags = [p.id === state.hostId ? '👑 host' : '', p.bot ? '🤖 bot' : '', p.id === me.id ? 'you' : '', p.kicked ? '👢 removed' : '', p.inJail && !p.bankrupt ? '⛓️ in 3okasha' : '', p.skipNext ? '😴 skips next turn' : '', p.wastas && p.wastas.length ? `🤝 ${p.wastas.length} Wasta` : '', !p.connected && !p.bot ? '📴 offline' : ''].filter(Boolean).join(' · ');
       const kick = state.phase !== 'over' && !p.bankrupt && state.hostId === me.id && p.id !== me.id ? `<button class="btn small grey" data-kick="${esc(p.id)}" title="Remove this player">👢</button>` : '';
       return `<div class="pl${c && c.id === p.id ? ' turn' : ''}${!p.connected && !p.bot ? ' off' : ''}${p.bankrupt ? ' broke' : ''}">
-        <div class="tk${p.inJail ? ' jailed' : ''}" style="background:${p.color}"></div>
+        <div class="tk${p.inJail ? ' jailed' : ''}" style="background:${p.color}">${avatar(p)}</div>
         <div class="nm">${esc(p.name)}<small>${tags}</small><div class="chips">${chips}</div></div>
         ${state.phase !== 'lobby' ? `<div class="cash${p.cash < 0 ? ' neg' : ''}">${p.cash} Dh</div>` : ''}${kick}</div>`;
     }).join('');
@@ -658,7 +711,7 @@
     let s = R.newGame(me.id);
     s.settings = old.settings;
     for (const p of old.players) if (p.bot || p.connected || p.id === me.id) {
-      try { s = R.apply(s, p.id, { type: 'join', name: p.name, token: p.token, bot: p.bot }); } catch (e) {}
+      try { s = R.apply(s, p.id, { type: 'join', name: p.name, token: p.token, bot: p.bot, char: p.char, photo: p.photo }); } catch (e) {}
     }
     s.seq = old.seq + 1; // keep log ids increasing for everyone
     state = s; closeModal(); modalKind = null; commit();
