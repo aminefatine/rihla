@@ -44,6 +44,7 @@
       `<ellipse cx="50" cy="69" rx="6" ry="5" fill="#7a1010"/><path d="M47 72 Q50 77 53 72" fill="#ff7b9c"/>` },
     { id: 'sahbi', name: 'Grrr aw9 grr', img: 'chars/grrr.jpg' },
     { id: 'charokhani', name: 'Charokhani', img: 'chars/charokhani.jpg' },
+    { id: 'jessy', name: 'Jessy', img: 'chars/jessy.jpg' },
   ];
   function svg(id, color) {
     const c = CHARS.find((x) => x.id === id);

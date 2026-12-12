@@ -71,7 +71,7 @@
   // Pieces are plain strong colours (the token IS the colour).
   const TOKENS = ['#d62828', '#1d4ed8', '#15803d', '#7e22ce', '#111111', '#ea580c', '#db2777', '#0e7490'];
   const COLORS = TOKENS;
-  const CHAR_IDS = ['ahmida', 'hajja', 'chikha', 'simoussa', 'rayan', 'lalla', 'moultaxi', 'pipiya', 'sahbi', 'charokhani'];
+  const CHAR_IDS = ['ahmida', 'hajja', 'chikha', 'simoussa', 'rayan', 'lalla', 'moultaxi', 'pipiya', 'sahbi', 'charokhani', 'jessy'];
   const okPhoto = (x) => typeof x === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x) && x.length < 16000;
   function setLook(st, me, a) {
     if (a.char !== undefined) { const c = String(a.char || ''); if (!c) me.char = ''; else if (CHAR_IDS.includes(c) && !st.players.some((p) => p !== me && p.char === c)) me.char = c; }
