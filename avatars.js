@@ -42,6 +42,14 @@
       [[30, 34], [42, 26], [56, 25], [69, 32], [76, 44], [24, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#2b1d14" stroke="#1b1b1b" stroke-width="2"/>`).join('') +
       face(SK[3]) + `<circle cx="40" cy="54" r="6" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="60" cy="54" r="6" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="41" cy="55" r="3" fill="#1b1b1b"/><circle cx="61" cy="55" r="3" fill="#1b1b1b"/>` +
       `<ellipse cx="50" cy="69" rx="6" ry="5" fill="#7a1010"/><path d="M47 72 Q50 77 53 72" fill="#ff7b9c"/>` },
+    { id: 'sahbi', name: 'Sahbi', draw: () =>
+      `<path d="M28 88 Q50 78 72 88 L72 100 L28 100Z" fill="#f3ead8" stroke="#1b1b1b" stroke-width="2"/>` +
+      `<path d="M22 50 L20 34 L28 38 L28 24 L37 31 L42 18 L49 28 L57 16 L61 29 L70 20 L71 33 L80 30 L78 50 Z" fill="#3b2a1e" stroke="#1b1b1b" stroke-width="2"/>` +
+      face(SK[1]) +
+      `<path d="M32 44 L45 49 M68 44 L55 49" stroke="#1b1b1b" stroke-width="4.5" stroke-linecap="round"/>` +
+      `<circle cx="40" cy="54" r="5.5" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="60" cy="54" r="5.5" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="40" cy="54" r="2.5" fill="#1b1b1b"/><circle cx="60" cy="54" r="2.5" fill="#1b1b1b"/>` +
+      `<path d="M38 64 Q50 60 62 64 Q62 80 50 81 Q38 80 38 64Z" fill="#6b0f0f" stroke="#1b1b1b" stroke-width="2.5"/><path d="M40 64.5 Q50 61.5 60 64.5 L59 68 Q50 66 41 68Z" fill="#fff"/><ellipse cx="50" cy="76" rx="6" ry="3.5" fill="#ff7b9c"/>` +
+      `<path d="M42 82 Q50 92 58 82 Q50 86 42 82Z" fill="#3b2a1e"/>` },
   ];
   function svg(id, color) {
     const c = CHARS.find((x) => x.id === id);
