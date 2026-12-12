@@ -50,6 +50,15 @@
       `<circle cx="40" cy="54" r="5.5" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="60" cy="54" r="5.5" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><circle cx="40" cy="54" r="2.5" fill="#1b1b1b"/><circle cx="60" cy="54" r="2.5" fill="#1b1b1b"/>` +
       `<path d="M38 64 Q50 60 62 64 Q62 80 50 81 Q38 80 38 64Z" fill="#6b0f0f" stroke="#1b1b1b" stroke-width="2.5"/><path d="M40 64.5 Q50 61.5 60 64.5 L59 68 Q50 66 41 68Z" fill="#fff"/><ellipse cx="50" cy="76" rx="6" ry="3.5" fill="#ff7b9c"/>` +
       `<path d="M42 82 Q50 92 58 82 Q50 86 42 82Z" fill="#3b2a1e"/>` },
+    { id: 'charokhani', name: 'Charokhani', draw: () =>
+      `<path d="M18 100 Q18 80 34 76 L66 76 Q82 80 82 100Z" fill="#d62828" stroke="#1b1b1b" stroke-width="2"/><path d="M22 90 L78 90 L80 96 L20 96Z" fill="#fff"/><line x1="50" y1="80" x2="50" y2="100" stroke="#fff" stroke-width="2"/>` +
+      `<path d="M24 50 Q22 16 50 14 Q78 16 76 50 Z" fill="#fafafa" stroke="#1b1b1b" stroke-width="2.5"/>` +
+      `<path d="M28 24 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l4 3 M26 32 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4 M25 40 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4" stroke="#1b1b1b" stroke-width="2.6" fill="none"/>` +
+      `<rect x="27" y="46" width="46" height="14" rx="5" fill="${SK[1]}" stroke="#1b1b1b" stroke-width="2"/>` +
+      `<path d="M34 51 l8 1.5 M66 51 l-8 1.5" stroke="#1b1b1b" stroke-width="2.5" stroke-linecap="round"/><circle cx="41" cy="55" r="2.8" fill="#1b1b1b"/><circle cx="59" cy="55" r="2.8" fill="#1b1b1b"/>` +
+      `<path d="M24 58 Q50 54 76 58 L74 78 Q50 84 26 78Z" fill="#c1121f" stroke="#1b1b1b" stroke-width="2.5"/>` +
+      `<path d="M44 62 L47 76 M53 62 L50 76 M44 62 L53 62" stroke="#1b1b1b" stroke-width="3" fill="none"/><path d="M38 64 l3 6 M62 64 l-3 6" stroke="#fff" stroke-width="2"/>` +
+      `<path d="M26 78 l-3 10 M31 80 l-2 10 M36 81 l-1 10" stroke="#a40e1a" stroke-width="2.5" stroke-linecap="round"/>` },
   ];
   function svg(id, color) {
     const c = CHARS.find((x) => x.id === id);
